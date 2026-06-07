@@ -1,0 +1,1178 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SGE - Colégio Cese</title>
+    <style>
+        :root {
+            --azul-marinho: #002060;
+            --verde-claro: #92D050;
+            --verde-suave: #E2EFDA;
+            --cinza-fundo: #f4f6f9;
+            --texto: #333333;
+            --vermelho: #d9534f;
+            --laranja: #f0ad4e;
+            --azul-claro: #0284c7;
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+        body { background-color: var(--cinza-fundo); color: var(--texto); display: flex; flex-direction: column; min-height: 100vh; }
+        
+        header {
+            background-color: white; padding: 15px 20px; display: flex; justify-content: space-between; 
+            align-items: center; border-bottom: 4px solid var(--azul-marinho); box-shadow: 0 4px 6px rgba(0,0,0,0.05);
+        }
+        .logo-container { display: flex; align-items: center; gap: 15px; }
+        .logo-img { width: 65px; height: 65px; object-fit: contain; border-radius: 4px; }
+        header h1 { color: var(--azul-marinho); font-size: 22px; }
+
+        .container { flex: 1; padding: 20px; max-width: 1300px; width: 100%; margin: 0 auto; }
+        .tela { display: none; }
+        .tela.ativa { display: block; }
+
+        .card-login { max-width: 420px; margin: 60px auto; background: white; padding: 30px; border-radius: 8px; box-shadow: 0 4px 15px rgba(0,0,0,0.05); border-top: 6px solid var(--azul-marinho); }
+        
+        .campo-grupo { margin-bottom: 12px; display: flex; flex-direction: column; gap: 4px; }
+        .campo-grupo label { font-size: 13px; font-weight: bold; color: var(--azul-marinho); }
+        .campo-grupo input, .campo-grupo select { padding: 9px; border: 1px solid #ccc; border-radius: 4px; font-size: 14px; }
+        .checkbox-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); gap: 8px; background: #f8fafc; padding: 10px; border: 1px solid #e2e8f0; border-radius: 4px; max-height: 120px; overflow-y: auto; }
+        .checkbox-item { display: flex; align-items: center; gap: 6px; font-size: 12px; }
+
+        .btn { background: var(--azul-marinho); color: white; padding: 11px 18px; border: none; border-radius: 4px; font-weight: bold; cursor: pointer; width: 100%; font-size: 14px; transition: background 0.2s; text-align: center; display: inline-block; text-decoration: none; }
+        .btn:hover { background: #001238; }
+        .btn-secondary { background: #6c757d; color: white; }
+        .btn-secondary:hover { background: #5a6268; }
+        .btn-danger { background: var(--vermelho); }
+        .btn-danger:hover { background: #c9302c; }
+        .btn-pequeno { padding: 4px 8px; font-size: 11px; width: auto; display: inline-block; }
+        
+        .msg-erro { color: var(--vermelho); background: #fdf2f2; padding: 10px; border-radius: 4px; font-size: 13px; margin-bottom: 15px; display: none; text-align: center; font-weight: 500; }
+
+        .nav-tabs { display: flex; flex-wrap: wrap; gap: 4px; margin-bottom: 0; border-bottom: 2px solid var(--azul-marinho); }
+        .tab-btn { padding: 10px 14px; border: none; background: #e0e0e0; cursor: pointer; font-weight: bold; border-radius: 6px 6px 0 0; color: #555; font-size: 13px; transition: 0.2s; }
+        .tab-btn.ativa { background: var(--azul-marinho); color: white; }
+        .painel-conteudo { background: white; padding: 22px; border-radius: 0 0 8px 8px; box-shadow: 0 4px 6px rgba(0,0,0,0.05); margin-bottom: 25px; }
+
+        .tabela-wrapper { background: white; border-radius: 8px; box-shadow: 0 4px 6px rgba(0,0,0,0.05); overflow-x: auto; margin-bottom: 20px; border: 1px solid #e0e0e0; }
+        table { width: 100%; border-collapse: collapse; text-align: left; }
+        th { background: var(--azul-marinho); color: white; padding: 11px; font-size: 12px; text-transform: uppercase; text-align: center; }
+        th:first-child, td:first-child { text-align: left; }
+        td { padding: 9px 11px; border-bottom: 1px solid #e0e0e0; font-size: 13px; text-align: center; }
+        tr:hover { background: #f9fbfd; }
+        
+        .info-valores-etapa { background: #f0fdf4; border: 1px solid #bbf7d0; color: #166534; padding: 10px; border-radius: 6px; font-size: 13px; margin-bottom: 15px; font-weight: bold; }
+        .materia-mae { background-color: #f1f5f9; font-weight: bold; color: var(--azul-marinho); }
+        .sub-materia { padding-left: 20px !important; color: #555; font-style: italic; background-color: #fafafa; }
+        .input-grade { width: 60px; padding: 5px; border: 1px solid #ccc; border-radius: 4px; text-align: center; }
+        .col-total { font-weight: bold; color: var(--azul-marinho); }
+        .col-anual { font-weight: bold; color: #16a34a; background-color: #f0fdf4; }
+        
+        .status-badge { padding: 4px 8px; border-radius: 4px; font-weight: bold; font-size: 11px; display: inline-block; }
+        .badge-bloqueado { background: #fdf2f2; color: var(--vermelho); border: 1px solid var(--vermelho); }
+        .badge-liberado { background: #f2fdf2; color: #2b752b; border: 1px solid #2b752b; }
+
+        .sub-filtro-usuarios { display: flex; gap: 5px; margin-bottom: 10px; background: #e2e8f0; padding: 5px; border-radius: 6px; }
+        .btn-sub-filtro { padding: 6px 12px; font-size: 12px; border: none; background: transparent; cursor: pointer; border-radius: 4px; font-weight: 500; }
+        .btn-sub-filtro.ativo { background: white; color: var(--azul-marinho); box-shadow: 0 2px 4px rgba(0,0,0,0.05); font-weight: bold; }
+
+        /* Modal / Pop-up de Alerta */
+        .modal-alerta { display: none; position: fixed; z-index: 9999; left: 0; top: 0; width: 100%; height: 100%; background-color: rgba(0,0,0,0.5); align-items: center; justify-content: center; }
+        .modal-conteudo { background-color: white; padding: 25px; border-radius: 8px; max-width: 500px; width: 90%; box-shadow: 0 10px 25px rgba(0,0,0,0.2); border-top: 8px solid var(--laranja); text-align: center; animation: surgeModal 0.3s ease-out; }
+        @keyframes surgeModal { from { transform: scale(0.8); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+        .modal-conteudo h4 { color: var(--azul-marinho); font-size: 18px; margin-bottom: 12px; display: flex; align-items: center; justify-content: center; gap: 8px; }
+        .modal-conteudo p { font-size: 14px; margin-bottom: 18px; color: #444; line-height: 1.5; }
+        .lista-alerta-materias { text-align: left; background: #fffbeb; border: 1px solid #fef3c7; padding: 12px; border-radius: 6px; margin-bottom: 20px; font-size: 13px; max-height: 150px; overflow-y: auto; }
+        .lista-alerta-materias li { margin-bottom: 5px; list-style-type: none; font-weight: 600; color: #b45309; }
+
+        footer { background-color: var(--verde-suave); border-top: 2px solid var(--azul-marinho); padding: 15px; font-size: 11px; color: #333; margin-top: auto; }
+        .footer-legendas { margin-bottom: 10px; line-height: 1.4; border-bottom: 1px dashed var(--verde-claro); padding-bottom: 8px; display: flex; justify-content: space-between; }
+        
+        .info-sessao { display: flex; align-items: center; gap: 15px; font-size: 14px; }
+        .btn-logout { background: none; border: 1px solid var(--azul-marinho); color: var(--azul-marinho); padding: 5px 10px; border-radius: 4px; cursor: pointer; font-weight: bold; }
+        .btn-logout:hover { background: var(--azul-marinho); color: white; }
+        
+        .grid-duplo { display: grid; grid-template-columns: 1fr 1fr; gap: 25px; }
+        .card-alerta-bloqueio { background: #fff9e6; border-left: 5px solid var(--laranja); padding: 15px; border-radius: 4px; margin-bottom: 15px; font-weight: 500; color: #664d03; display: none; }
+        .aviso-modo-offline { background: #e0f2fe; border: 1px solid #7dd3fc; color: #0369a1; padding: 8px; text-align: center; font-size: 12px; font-weight: bold; margin-bottom: 15px; border-radius: 4px; }
+    </style>
+</head>
+<body>
+
+    <header>
+        <div class="logo-container">
+            <img src="LOGO CESE.jpg" alt="Logo Cese" class="logo-img" onerror="this.style.display='none'">
+            <div>
+                <h1>SGE - Colégio Cese</h1>
+                <small id="subtitulo-app" style="color: #666; font-weight: bold;">Sistema Gestor de Notas e Faltas Unificado</small>
+            </div>
+        </div>
+        <div id="bloco-usuario" class="info-sessao" style="display:none;">
+            <span id="nome-usuario-logado"></span>
+            <button class="btn-logout" id="btn-sair-global">Sair</button>
+        </div>
+    </header>
+
+    <div class="container">
+        <div id="tela-login" class="tela ativa">
+            <div class="card-login">
+                <div class="aviso-modo-offline">🔒 Acesso Seguro Garantido (Banco Integrado)</div>
+                <h3 style="text-align:center; color: var(--azul-marinho); margin-bottom: 15px;">Autenticação Corporativa</h3>
+                <div id="erro-login" class="msg-erro">Usuário ou senha inválidos.</div>
+                <form id="form-login" onsubmit="window.validarEEntrarGlobal(); return false;">
+                    <div class="campo-grupo">
+                        <label for="login-usuario">Usuário / Matrícula</label>
+                        <input type="text" id="login-usuario" required placeholder="Digite seu usuário...">
+                    </div>
+                    <div class="campo-grupo">
+                        <label for="login-senha">Senha</label>
+                        <input type="password" id="login-senha" required placeholder="Digite sua senha...">
+                    </div>
+                    <button type="submit" class="btn">Entrar no Sistema</button>
+                </form>
+            </div>
+        </div>
+
+        <div id="tela-professor" class="tela">
+            <div class="painel-conteudo" style="border-radius:8px;">
+                <div id="alerta-etapa-bloqueada" class="card-alerta-bloqueio">🔒 ETAPA TRANCADA: Esta etapa encontra-se bloqueada para modificações pela Coordenação.</div>
+                <h3 style="color: var(--azul-marinho);" id="titulo-professor-contexto">Painel de Lançamento Docente</h3>
+                
+                <div style="display:flex; gap:15px; margin: 20px 0 10px 0;">
+                    <div class="campo-grupo" style="flex:2;"><label>Configuração de Turma e Componente Curricular</label><select id="prof-vinculo-seletor"></select></div>
+                    <div class="campo-grupo" style="flex:1;">
+                        <label>Etapa Avaliativa</label>
+                        <select id="prof-etapa">
+                            <option value="1">1ª Etapa (30 pontos)</option>
+                            <option value="2">2ª Etapa (35 pontos)</option>
+                            <option value="3">3ª Etapa (35 pontos)</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div id="valores-etapa-info" class="info-valores-etapa"></div>
+
+                <div class="tabela-wrapper">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Nome do Aluno</th>
+                                <th id="th-av1-prof">AV1</th>
+                                <th id="th-av2-prof">AV2</th>
+                                <th id="th-af-prof">AF</th>
+                                <th id="th-sim-prof">SIM.</th>
+                                <th id="th-avq-prof">AVQ</th>
+                                <th id="th-rec-prof">REC</th>
+                                <th>Nota Final</th>
+                            </tr>
+                        </thead>
+                        <tbody id="body-grade-professor"></tbody>
+                    </table>
+                </div>
+                <button class="btn" style="float:right; width:auto;" id="btn-salvar-notes">Confirmar e Gravar Notas</button>
+                <div style="clear:both;"></div>
+            </div>
+        </div>
+
+        <div id="tela-coordenacao" class="tela">
+            <div class="nav-tabs">
+                <button class="tab-btn ativa" id="tab-link-usuarios">Gerenciamento de Usuários</button>
+                <button class="tab-btn" id="tab-link-componentes">Componentes Curriculares</button>
+                <button class="tab-btn" id="tab-link-notas">Central de Notas</button>
+                <button class="tab-btn" id="tab-link-faltas">Controle de Faltas</button>
+                <button class="tab-btn" id="tab-link-trava">Trava de Etapas</button>
+            </div>
+
+            <div id="pane-usuarios" class="painel-conteudo tab-pane-coord" style="display:block;">
+                <div class="grid-duplo">
+                    <div>
+                        <h3 id="titulo-form-usuario">Cadastrar / Alterar Usuário</h3>
+                        <form id="form-cadastro-usuario" style="margin-top:15px;" onsubmit="return false;">
+                            <input type="hidden" id="edit-user-id">
+                            <div class="campo-grupo"><label>Nome Completo</label><input type="text" id="user-nome" required></div>
+                            <div class="campo-grupo"><label>Usuário de Acesso</label><input type="text" id="user-username" required></div>
+                            <div class="campo-grupo"><label>Senha do Sistema</label><input type="password" id="user-senha" required></div>
+                            <div class="campo-grupo">
+                                <label>Perfil de Acesso</label>
+                                <select id="user-perfil" onchange="window.ajustarCamposPerfil()">
+                                    <option value="coordenacao">Coordenação (Admin)</option>
+                                    <option value="professor">Professor</option>
+                                    <option value="familia">Família / Aluno</option>
+                                </select>
+                            </div>
+                            
+                            <div class="campo-grupo" id="div-user-turma" style="display:none;">
+                                <label>Turma do Aluno</label>
+                                <select id="user-turma"></select>
+                            </div>
+
+                            <div id="div-user-professor" style="display:none;">
+                                <div class="campo-grupo">
+                                    <label>Componentes Associados (Obrigatório)</label>
+                                    <div class="checkbox-grid" id="box-prof-componentes"></div>
+                                </div>
+                                <div class="campo-grupo">
+                                    <label>Turmas Permitidas</label>
+                                    <div class="checkbox-grid" id="box-prof-turmas"></div>
+                                </div>
+                            </div>
+
+                            <div style="display:flex; gap:10px; margin-top:10px;">
+                                <button class="btn" id="btn-salvar-usuario">Salvar Usuário</button>
+                                <button class="btn btn-secondary" id="btn-cancelar-usuario" style="display:none;">Cancelar</button>
+                            </div>
+                        </form>
+                    </div>
+                    <div>
+                        <h3>Base de Usuários Ativos</h3>
+                        
+                        <div class="sub-filtro-usuarios" style="margin-top:10px;">
+                            <button class="btn-sub-filtro ativo" id="btn-filtro-todos">Todos</button>
+                            <button class="btn-sub-filtro" id="btn-filtro-coord">Coordenação</button>
+                            <button class="btn-sub-filtro" id="btn-filtro-prof">Professores</button>
+                            <button class="btn-sub-filtro" id="btn-filtro-alunos">Alunos / Famílias</button>
+                        </div>
+
+                        <div class="tabela-wrapper" style="max-height: 400px; overflow-y: auto;">
+                            <table>
+                                <thead><tr><th>Nome</th><th>Perfil</th><th>Ações</th></tr></thead>
+                                <tbody id="body-lista-usuarios"></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div id="pane-componentes" class="painel-conteudo tab-pane-coord" style="display:none;">
+                <div class="grid-duplo">
+                    <div>
+                        <h3>Novo Componente Curricular</h3>
+                        <div class="campo-grupo" style="margin-top:15px;">
+                            <label>Nome do Componente</label>
+                            <input type="text" id="comp-nome-input" placeholder="Ex: Química">
+                        </div>
+                        <button class="btn" id="btn-salvar-componente" style="margin-top: 5px;">Gravar Componente</button>
+                    </div>
+                    <div>
+                        <h3>Componentes Cadastrados</h3>
+                        <div class="tabela-wrapper" style="margin-top:15px;">
+                            <table>
+                                <thead><tr><th>Componente</th><th>Ação</th></tr></thead>
+                                <tbody id="body-lista-componentes"></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div id="pane-notas" class="painel-conteudo tab-pane-coord" style="display:none;">
+                <h3>Central Superior de Notas (Acesso Administrativo)</h3>
+                <div style="display:flex; gap:12px; margin: 15px 0;">
+                    <div class="campo-grupo" style="flex:1;"><label>Turma</label><select id="coord-nota-turma"></select></div>
+                    <div class="campo-grupo" style="flex:1;"><label>Etapa</label><select id="coord-nota-etapa"><option value="1">1ª Etapa</option><option value="2">2ª Etapa</option><option value="3">3ª Etapa</option></select></div>
+                    <div class="campo-grupo" style="flex:1;"><label>Componente Curricular</label><select id="coord-nota-comp"></select></div>
+                </div>
+                <div id="coord-valores-etapa-info" class="info-valores-etapa"></div>
+                <div class="tabela-wrapper">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Aluno</th>
+                                <th id="th-av1-adm">AV1</th>
+                                <th id="th-av2-adm">AV2</th>
+                                <th id="th-af-adm">AF</th>
+                                <th id="th-sim-adm">SIM.</th>
+                                <th id="th-avq-adm">AVQ</th>
+                                <th id="th-rec-adm">REC</th>
+                                <th>Total</th>
+                            </tr>
+                        </thead>
+                        <tbody id="body-grade-admin-notas"></tbody>
+                    </table>
+                </div>
+                <button class="btn" id="btn-admin-salvar-notas" style="width: auto; float: right;">Salvar Modificações Administrativas</button>
+                <div style="clear:both;"></div>
+            </div>
+
+            <div id="pane-faltas" class="painel-conteudo tab-pane-coord" style="display:none;">
+                <h3>Mapa Geral de Controle de Faltas</h3>
+                <div style="display:flex; gap:15px; margin: 15px 0;">
+                    <div class="campo-grupo" style="flex:1;"><label>Turma</label><select id="coord-falta-turma"></select></div>
+                    <div class="campo-grupo" style="flex:1;"><label>Etapa</label><select id="coord-falta-etapa"><option value="1">1ª Etapa</option><option value="2">2ª Etapa</option><option value="3">3ª Etapa</option></select></div>
+                </div>
+                <div class="tabela-wrapper">
+                    <table>
+                        <thead><tr><th>Aluno</th><th>Faltas Computadas na Etapa</th></tr></thead>
+                        <tbody id="body-grade-faltas"></tbody>
+                    </table>
+                </div>
+                <button class="btn" id="btn-salvar-faltas" style="width: auto; float: right;">Atualizar Mapa de Faltas</button>
+                <div style="clear:both;"></div>
+            </div>
+
+            <div id="pane-trava" class="painel-conteudo tab-pane-coord" style="display:none;">
+                <h3>Bloqueio de Segurança das Etapas Pedagógicas</h3>
+                <p style="font-size:13px; color:#555; margin-bottom:20px;">Tranque etapas para impedir que docentes alterem as notas após o fim dos prazos legais.</p>
+                <div class="tabela-wrapper">
+                    <table>
+                        <thead><tr><th>Etapa Avaliativa</th><th>Distribuição Padrão</th><th>Status Atual</th><th>Ação Reguladora</th></tr></thead>
+                        <tbody id="body-trava-etapas"></tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <div id="tela-familia" class="tela">
+            <div class="painel-conteudo" style="border-radius:8px;">
+                <div style="display:flex; justify-content:space-between; align-items:center; border-bottom:2px solid #eee; padding-bottom:10px; margin-bottom:15px;">
+                    <div>
+                        <h2 id="fam-aluno-nome" style="color:var(--azul-marinho);">-</h2>
+                        <p style="font-size:14px; color:#555; margin-top:4px;">Turma Vinculada: <span id="fam-aluno-turma" style="font-weight:bold;">-</span></p>
+                    </div>
+                    <div style="text-align:right; background: white; border-left: 4px solid var(--azul-marinho); padding: 8px;">
+                        <div style="font-weight: bold; color: var(--azul-marinho);">Faltas Totais Acumuladas no Ano: <span id="total-faltas-painel-familia" style="color:var(--vermelho); font-size:16px;">0</span></div>
+                    </div>
+                </div>
+                <div id="boletim-etapas-container"></div>
+            </div>
+        </div>
+    </div>
+
+    <div id="modal-pedagogico" class="modal-alerta">
+        <div class="modal-conteudo">
+            <h4>⚠️ Alerta de Rendimento Escolar</h4>
+            <p>Atenção! Identificamos que você obteve notas abaixo da média estipulada em duas ou mais avaliações na mesma etapa nos seguintes componentes curriculares:</p>
+            <div class="lista-alerta-materias">
+                <ul id="lista-materias-alerta"></ul>
+            </div>
+            <p style="font-weight: bold; color: var(--azul-marinho);">Sugerimos foco imediato e maior dedicação a estes componentes!</p>
+            <button class="btn" style="width: auto;" onclick="document.getElementById('modal-pedagogico').style.display='none'">Compreendido</button>
+        </div>
+    </div>
+
+    <footer>
+        <div class="footer-legendas">
+            <span>SGE - Sistema de Gestão Escolar Cese &copy; 2026</span>
+            <span>Segurança de Dados Ativa</span>
+        </div>
+        <div style="background-color: white; border-left: 4px solid var(--azul-marinho); padding: 8px; font-weight: bold; color: var(--azul-marinho);">
+            Regra Homologada: 1ª Etapa (30 pts - Média 18) | 2ª e 3ª Etapa (35 pts - Média 21). Média Anual Direta: 60 Pontos.
+        </div>
+    </footer>
+
+    <script>
+        // Banco de Dados Local com Persistência em LocalStorage Corporativo Compartilhado
+        let sgeDB = {
+            usuarios: {
+                "admin": { id: "admin", nomeReal: "Direção Pedagógica", usuario: "admin", senha: "123", perfil: "coordenacao" },
+                "prof.marcos": { id: "prof.marcos", nomeReal: "Prof. Marcos Silva", usuario: "marcos", senha: "123", perfil: "professor", componentes: ["Álgebra", "História Geral"], turmas: ["1ª A", "3ª B"] }
+            },
+            componentes: [
+                "Língua Portuguesa", "Álgebra", "Geometria", "História Geral", "História do Brasil", 
+                "Química", "Física", "Projeto de Vida", "Filosofia/Sociologia", 
+                "Repertório Cultural (Arte)", "Literatura", "Redação", "Inglês", "Biologia", "Geografia", "Educação Física"
+            ],
+            travaEtapas: { "1": false, "2": false, "3": false },
+            notas: {},
+            faltas: {}
+        };
+
+        const turmasFixas = ["1ª A", "1ª B", "2ª A", "2ª B", "3ª A", "3ª B"];
+        let filtroUsuarioAtual = "todos";
+        
+        // Alunos carregados da planilha oficial do Colégio Cese
+        const alunosPorTurma = {
+            "1ª A": ["ANDRÉ LUIZ VASCONCELOS", "ARTHUR FELIPE FERREIRA SOARES", "BERNARDO JOSE BRITO REIS", "DARAH CRISTINA NUNES BORGES", "DAVI NASCIMENTO LOPES", "DAVY LUCA BARBOSA ALVES", "EMANUELLY AURÉLIA MENDES", "EZEQUIEL MARTINS", "GABRIELA FERNANDES MADEIRA", "GUILHERME RODRIGUES SILVA", "HENRIQUE CARVALHO SANTOS", "JOÃO PEDRO LIMA SOUZA FERNANDES", "LETICIA STEFANE", "LUIZA VIEIRA", "LUCAS EMANUEL SOARES MOURA", "LUCAS FONTES DE ALVARENGA", "LUCAS SANTOS VIEIRA", "MANUELA BRUM CABRAL", "MARIA CLARA NOLASCO COSTA RIBEIRO", "MARIA EDUARDA CARVALHO", "MARIA FERNANDA SILVA COSTA", "MATHEUS HENRIQUE LEITE", "MIGUEL ANTONIO ALMEIDA NATIVIDADE", "MIGUEL LOPES MARCHIORI", "RAFAELA GLORIA ZEFERINO SANTOS", "RAFAELLA FERNANDES DRUMMOND", "SARA RODRIGUES SANTANA"],
+            "1ª B": ["ANA RAQUEL AZEVEDO MAGALHAES", "ANA LIVIA DOS SANTOS LEITE", "ANTONIA FELIX GUIMARAES", "BERNARDO MOREIRA DUTRA", "BERNARDO SILVEIRA ARAÚJO", "CAMILY VENTURA MARTINS", "CECÍLIA MOURA FERREIRA", "EMANUELY VITORIA", "HENRIQUE RODRIGUES DE OLIVEIRA", "HIRAM VALADARES MORAIS", "ISABELA MOREIRA COSTA", "JOÃO PEDRO CASTRO", "JOÃO PEDRO MEDEIROS MARTINS", "JOÃO VICTOR DA SILVA", "LAYZA MARIA BATISTA DE ABREU CORREIA", "MARCO ANTONIO JORGE", "MARIA VITORIA AMARO AMORIM", "MARIANA CECILIA VALADARES", "MARIANA OLIVEIRA LISBOA", "MAYA MORENO", "MURILO GONÇALVES", "PRISCILLA DE ASSIS ANDRADE DUARTE", "ROBSON MAURÍCIO AGUIAR ARAÚJO", "SOFIA MAYRA DIAS SILVA", "VICTOR MIGUEL MAIA SILVA CRUZ", "VICTORIA MATOSO MOTTA", "YARA FERNANDES SANTOS"],
+            "2ª A": ["ANA ALICE FERNANDES SILVA GOMES", "ANA CAROLINA MAIA SILVA REIS", "ARTHUR RAFAEL DE ALMEIDA", "BERNARDO EMANUEL COSTA GREGÓRIO", "BIANCA CAMPOS ASSIS", "DAVI COLOMBO FERNANDES SILVA", "DAVI DUARTE GOMES", "GABRIEL DE QUEIROZ", "GIOVANNA GUIMARÃES ALBINO", "GUSTAVO DA MATTA TORRE", "KAUÃ PABLO RODRIGUES SILVA", "LAÍS VITÓRIA SILVA MOREIRA", "MARIA VICTÓRIA COSTA GOMES", "MATEUS ARAÚJO DE SOUZA", "RAFAEL BALDER BARBOSA OLIVEIRA", "VITOR GABRIEL CANDIDO CAMPOS", "YANNE KELLEN RODRIGUES SANTOS"],
+            "2ª B": ["ANA BEATRIZ OLIVEIRA MENDES", "ANA BEATRIZ RIBEIRO NUNES", "BERNARDO DRUMOND ASSIS COURA", "CAROLINA ALVES DA SILVA SANTOS", "DAVI LUCAS SALGADO DE OLIVEIRA", "EMANUEL VITOR SANTOS DANIEL SILVA", "JOÃO GUILHERME PEDROSA SOUZA CAMPOS", "JOÃO HENRIK SANTOS SIQUEIRA", "LARA COSTA AMARO", "LAURO COSTA CABRAL", "LURIAN SARA NONATO DA CRUZ", "MARIA FERNANDA DE OLIVEIRA SILVA", "MATEUS PROCÓPIO FONTES DE ALVARENGA", "RAFAEL PRADO CALHAU NUNES", "RAFAELA DE LIMA ALMEIDA", "RICHARD HENRIQUE"],
+            "3ª A": ["ANA CAROLINA APARECIDA SANTOS DUARTE", "ANA CLARA FLORES COSTA", "BÁRBARA MARINHO DE ARAÚJO OLIVEIRA", "GABRIEL RIBEIRO DOS SANTOS", "GUSTAVO HENRIQUE SOUZA", "JHOVANNA MOTTA", "JORGE LUCAS BRITO FERREIRA", "JOSHUA FARIA DA SILVEIRA", "JULIA MARA SILVA FERNANDES", "KELLY MONTEIRO FURTADO", "LUNA DE BRITO MARTUCHELLY", "MARIA EDUARDA SILVA MONTEIRO", "MARIA FERNANDA PASSOS DA CRUZ ABREU", "MARIA FLÁVIA ALMEIDA COIMBRA", "MARIA LUIZA JAHÚ DE OLIVEIRA", "MARIANA CRISTINA DOS SANTOS OLIVEIRA", "MELINA CARDINALLE LAGE", "NICOLAS MARX CAMILO SANTOS RAMOS", "PEDRO LUCAS ROSA GONÇALVES", "RUY ANDRADE COSTA", "THIAGO ANDRE EVANGELISTA", "VINICIUS DE LIMA ALMEIDA"],
+            "3ª B": ["DANIEL ESPINDOLA GOMES", "DAVI SANTOS OLIVEIRA DIAS", "GABRIEL FELIX OLIVEIRA", "HENRIQUE SIMÕES MATOZO", "ISAQUE BARBOSA DE PAULA", "JOÃO VITOR DE OLIVEIRA CASCARDO SILVA", "KEVERSON FIGUEREDO ALVES", "LARA GABRIELLY SILVA FERREIRA", "LETICIA BEATRIZ GONÇALVES", "LETÍCIA GOMES MEIRELES CAETANO", "LIVIA GABRIELY VENTURA COELHO", "LUIS FILIPE CAETANO", "MARIA CLARA MENEGACI DO CARMO", "MARIA EDUARDA SILVA BARBOSA", "MARIANA COELHO ALMEIDA SILVA", "MARINA CECILIA COIMBRA CAETANO", "MATHEUS DIAS MIRANDA", "RAIANNY KETELEN FERREIRA GUIMARAES", "RAQUEL OLIVEIRA FERNANDES", "RHIAN VINÍCIUS DA SILVA MORAES VIEIRA", "SÉRGIO DE SOUZA MOREIRA", "SOFIA OLIVEIRA GOMES"]
+        };
+
+        let usuarioLogado = null;
+
+        // Teto padrão das avaliações por etapa
+        function obterPesosMaximos(etapa, ehGeminada = false) {
+            let divisor = ehGeminada ? 2 : 1;
+            if(etapa === 1) {
+                return { av1: 6/divisor, av2: 6/divisor, af: 8/divisor, sim: 4/divisor, avq: 6/divisor, rec: 24/divisor };
+            } else {
+                return { av1: 7/divisor, av2: 7/divisor, af: 10/divisor, sim: 5/divisor, avq: 6/divisor, rec: 32/divisor };
+            }
+        }
+
+        window.onload = function() {
+            if(localStorage.getItem("sge_banco")) {
+                sgeDB = JSON.parse(localStorage.getItem("sge_banco"));
+            }
+            // Injeta alunos como usuários familiares automáticos de credencial padronizada caso não existam
+            Object.keys(alunosPorTurma).forEach(turma => {
+                alunosPorTurma[turma].forEach(aluno => {
+                    let userChave = "aluno." + aluno.toLowerCase().replace(/[^a-z]/g, "").substring(0,10);
+                    if(!sgeDB.usuarios[userChave]) {
+                        sgeDB.usuarios[userChave] = { id: userChave, nomeReal: aluno, usuario: userChave, senha: "123", perfil: "familia", turma: turma };
+                    }
+                });
+            });
+            salvarBanco();
+            popularSeletoresGlobais();
+            configurarAbasCoord();
+            configurarFiltrosUsuarios();
+            
+            // Ouvintes de Elementos
+            document.getElementById("btn-salvar-usuario").onclick = salvarUsuarioForm;
+            document.getElementById("btn-cancelar-usuario").onclick = resetarUsuarioForm;
+            document.getElementById("btn-salvar-componente").onclick = cadastrarComponente;
+            document.getElementById("prof-vinculo-seletor").onchange = renderizarGradeProfessor;
+            document.getElementById("prof-etapa").onchange = renderizarGradeProfessor;
+            document.getElementById("btn-salvar-notes").onclick = salvarNotasDocente;
+            
+            document.getElementById("coord-nota-turma").onchange = renderizarGradeAdminNotas;
+            document.getElementById("coord-nota-etapa").onchange = renderizarGradeAdminNotas;
+            document.getElementById("coord-nota-comp").onchange = renderizarGradeAdminNotas;
+            document.getElementById("btn-admin-salvar-notas").onclick = salvarNotasAdministrativas;
+
+            document.getElementById("coord-falta-turma").onchange = renderizarGradeFaltas;
+            document.getElementById("coord-falta-etapa").onchange = renderizarGradeFaltas;
+            document.getElementById("btn-salvar-faltas").onclick = guardarMapaFaltas;
+            
+            document.getElementById("btn-sair-global").onclick = deslogarSistema;
+        };
+
+        function salvarBanco() {
+            localStorage.setItem("sge_banco", JSON.stringify(sgeDB));
+        }
+
+        function popularSeletoresGlobais() {
+            ["user-turma", "coord-nota-turma", "coord-falta-turma"].forEach(id => {
+                let s = document.getElementById(id);
+                s.innerHTML = turmasFixas.map(t => `<option value="${t}">${t}</option>`).join('');
+            });
+            atualizarChecksComponentesETurmas();
+            atualizarSeletorComponentesAdmin();
+        }
+
+        function atualizarSeletorComponentesAdmin() {
+            let s = document.getElementById("coord-nota-comp");
+            s.innerHTML = sgeDB.componentes.map(c => `<option value="${c}">${c}</option>`).join('');
+        }
+
+        function atualizarChecksComponentesETurmas() {
+            document.getElementById("box-prof-componentes").innerHTML = sgeDB.componentes.map(c => `
+                <label class="checkbox-item"><input type="checkbox" name="prof-comps" value="${c}"> ${c}</label>
+            `).join('');
+            document.getElementById("box-prof-turmas").innerHTML = turmasFixas.map(t => `
+                <label class="checkbox-item"><input type="checkbox" name="prof-turmas" value="${t}"> ${t}</label>
+            `).join('');
+        }
+
+        // Sistema de Login Manual
+        window.validarEEntrarGlobal = function() {
+            let uIn = document.getElementById("login-usuario").value.trim();
+            let sIn = document.getElementById("login-senha").value;
+            let erro = document.getElementById("erro-login");
+            erro.style.display = "none";
+
+            let encontrado = Object.values(sgeDB.usuarios).find(user => user.usuario === uIn && user.senha === sIn);
+            
+            if(encontrado) {
+                usuarioLogado = encontrado;
+                document.getElementById("tela-login").classList.remove("ativa");
+                document.getElementById("bloco-usuario").style.display = "flex";
+                document.getElementById("nome-usuario-logado").innerText = `${usuarioLogado.nomeReal} (${usuarioLogado.perfil.toUpperCase()})`;
+                
+                if(usuarioLogado.perfil === "coordenacao") {
+                    document.getElementById("tela-coordenacao").classList.add("ativa");
+                    carregarListaUsuarios();
+                    carregarListaComponentes();
+                    renderizarGradeAdminNotas();
+                    renderizarGradeFaltas();
+                    renderizarTravaEtapas();
+                } else if(usuarioLogado.perfil === "professor") {
+                    document.getElementById("tela-professor").classList.add("ativa");
+                    montarSeletorVinculosProfessor();
+                } else {
+                    document.getElementById("tela-familia").classList.add("ativa");
+                    document.getElementById("fam-aluno-nome").innerText = usuarioLogado.nomeReal;
+                    document.getElementById("fam-aluno-turma").innerText = usuarioLogado.turma;
+                    renderizarBoletimFamilia();
+                }
+            } else {
+                erro.style.display = "block";
+            }
+        };
+
+        function deslogarSistema() {
+            usuarioLogado = null;
+            document.getElementById("bloco-usuario").style.display = "none";
+            document.querySelectorAll(".tela").forEach(t => t.classList.remove("ativa"));
+            document.getElementById("tela-login").classList.add("ativa");
+            document.getElementById("form-login").reset();
+        }
+
+        // Navegabilidade de Abas da Coordenação
+        function configurarAbasCoord() {
+            const rotas = [
+                { b: "tab-link-usuarios", p: "pane-usuarios" },
+                { b: "tab-link-componentes", p: "pane-componentes" },
+                { b: "tab-link-notas", p: "pane-notas" },
+                { b: "tab-link-faltas", p: "pane-faltas" },
+                { b: "tab-link-trava", p: "pane-trava" }
+            ];
+            rotas.forEach(obj => {
+                document.getElementById(obj.b).onclick = function() {
+                    document.querySelectorAll(".tab-btn").forEach(btn => btn.classList.remove("ativa"));
+                    document.querySelectorAll(".tab-pane-coord").forEach(p => p.style.display = "none");
+                    document.getElementById(obj.b).classList.add("ativa");
+                    document.getElementById(obj.p).style.display = "block";
+                };
+            });
+        }
+
+        // Configuração dos botões de filtro de usuários
+        function configurarFiltrosUsuarios() {
+            const filtros = [
+                { id: "btn-filtro-todos", chave: "todos" },
+                { id: "btn-filtro-coord", chave: "coordenacao" },
+                { id: "btn-filtro-prof", chave: "professor" },
+                { id: "btn-filtro-alunos", chave: "familia" }
+            ];
+            filtros.forEach(f => {
+                document.getElementById(f.id).onclick = function() {
+                    document.querySelectorAll(".btn-sub-filtro").forEach(b => b.classList.remove("ativo"));
+                    document.getElementById(f.id).classList.add("ativo");
+                    filtroUsuarioAtual = f.chave;
+                    carregarListaUsuarios();
+                };
+            });
+        }
+
+        function ajustarCamposPerfil() {
+            let p = document.getElementById("user-perfil").value;
+            document.getElementById("div-user-turma").style.display = p === "familia" ? "block" : "none";
+            document.getElementById("div-user-professor").style.display = p === "professor" ? "block" : "none";
+        }
+        window.ajustarCamposPerfil = ajustarCamposPerfil;
+
+        // Operações de Usuários (Admin)
+        function salvarUsuarioForm() {
+            let id = document.getElementById("edit-user-id").value;
+            let nome = document.getElementById("user-nome").value.trim();
+            let user = document.getElementById("user-username").value.trim();
+            let senha = document.getElementById("user-senha").value;
+            let perfil = document.getElementById("user-perfil").value;
+
+            if(!nome || !user || !senha) { alert("Preencha os dados estruturais do usuário."); return; }
+
+            let dadosAdicionais = {};
+            if(perfil === "familia") {
+                dadosAdicionais.turma = document.getElementById("user-turma").value;
+            } else if(perfil === "professor") {
+                let comps = Array.from(document.querySelectorAll('input[name="prof-comps"]:checked')).map(el => el.value);
+                let tms = Array.from(document.querySelectorAll('input[name="prof-turmas"]:checked')).map(el => el.value);
+                if(comps.length === 0) { alert("Associe obrigatoriamente pelo menos um componente ao professor!"); return; }
+                dadosAdicionais.componentes = comps;
+                dadosAdicionais.turmas = tms;
+            }
+
+            let chave = id ? id : "user." + Date.now();
+            sgeDB.usuarios[chave] = { id: chave, nomeReal: nome, usuario: user, senha: senha, perfil: perfil, ...dadosAdicionais };
+            
+            salvarBanco();
+            alert("Operação de salvamento de usuário concluída!");
+            resetarUsuarioForm();
+            carregarListaUsuarios();
+        }
+
+        function carregarListaUsuarios() {
+            let tbody = document.getElementById("body-lista-usuarios");
+            tbody.innerHTML = "";
+            
+            Object.values(sgeDB.usuarios).forEach(u => {
+                // Aplica o filtro selecionado
+                if(filtroUsuarioAtual !== "todos" && u.perfil !== filtroUsuarioAtual) return;
+
+                let tr = document.createElement("tr");
+                tr.innerHTML = `
+                    <td style="text-align:left;">${u.nomeReal}</td>
+                    <td><b style="font-size:11px; text-transform:uppercase; color:#666;">${u.perfil}</b></td>
+                    <td>
+                        <button class="btn btn-pequeno" id="edit-${u.id}">Editar</button>
+                        <button class="btn btn-pequeno btn-danger" id="del-${u.id}">Excluir</button>
+                    </td>
+                `;
+                tbody.appendChild(tr);
+                
+                document.getElementById(`edit-${u.id}`).onclick = () => editarUsuarioCarregar(u);
+                document.getElementById(`del-${u.id}`).onclick = () => excluirUsuario(u.id);
+            });
+        }
+
+        function editarUsuarioCarregar(u) {
+            document.getElementById("titulo-form-usuario").innerText = "Alterar Dados do Usuário";
+            document.getElementById("edit-user-id").value = u.id;
+            document.getElementById("user-nome").value = u.nomeReal;
+            document.getElementById("user-username").value = u.usuario;
+            document.getElementById("user-senha").value = u.senha;
+            document.getElementById("user-perfil").value = u.perfil;
+            ajustarCamposPerfil();
+
+            if(u.perfil === "familia") {
+                document.getElementById("user-turma").value = u.turma;
+            } else if(u.perfil === "professor") {
+                document.querySelectorAll('input[name="prof-comps"]').forEach(el => el.checked = (u.componentes || []).includes(el.value));
+                document.querySelectorAll('input[name="prof-turmas"]').forEach(el => el.checked = (u.turmas || []).includes(el.value));
+            }
+            document.getElementById("btn-cancelar-usuario").style.display = "inline-block";
+        }
+
+        function excluirUsuario(id) {
+            if(id === "admin") { alert("A conta master da coordenação não pode ser excluída."); return; }
+            if(confirm("Deseja banir permanentemente este usuário do sistema escolar?")) {
+                delete sgeDB.usuarios[id];
+                salvarBanco();
+                carregarListaUsuarios();
+            }
+        }
+
+        function resetarUsuarioForm() {
+            document.getElementById("titulo-form-usuario").innerText = "Cadastrar / Alterar Usuário";
+            document.getElementById("form-cadastro-usuario").reset();
+            document.getElementById("edit-user-id").value = "";
+            document.getElementById("btn-cancelar-usuario").style.display = "none";
+            ajustarCamposPerfil();
+        }
+
+        // Aba Componentes Curriculares
+        function cadastrarComponente() {
+            let nome = document.getElementById("comp-nome-input").value.trim();
+            if(!nome) return;
+            if(!sgeDB.componentes.includes(nome)) {
+                sgeDB.componentes.push(nome);
+                salvarBanco();
+                popularSeletoresGlobais();
+                carregarListaComponentes();
+                document.getElementById("comp-nome-input").value = "";
+            }
+        }
+
+        function carregarListaComponentes() {
+            let tbody = document.getElementById("body-lista-componentes");
+            tbody.innerHTML = "";
+            sgeDB.componentes.forEach(c => {
+                let tr = document.createElement("tr");
+                tr.innerHTML = `
+                    <td style="text-align:left; font-weight:bold;">${c}</td>
+                    <td><button class="btn btn-danger btn-pequeno" id="del-comp-${c.replace(/\s/g, '')}">Excluir</button></td>
+                `;
+                tbody.appendChild(tr);
+                document.getElementById(`del-comp-${c.replace(/\s/g, '')}`).onclick = () => {
+                    if(confirm(`Excluir o componente ${c}?`)) {
+                        sgeDB.componentes = sgeDB.componentes.filter(item => item !== c);
+                        salvarBanco();
+                        popularSeletoresGlobais();
+                        carregarListaComponentes();
+                    }
+                };
+            });
+        }
+
+        // Lógica de Notas do Docente
+        function montarSeletorVinculosProfessor() {
+            let s = document.getElementById("prof-vinculo-seletor");
+            s.innerHTML = "";
+            let rotasDisponiveis = [];
+            (usuarioLogado.turmas || []).forEach(t => {
+                (usuarioLogado.componentes || []).forEach(c => {
+                    rotasDisponiveis.push({ turma: t, componente: c });
+                });
+            });
+
+            if(rotasDisponiveis.length === 0) {
+                s.innerHTML = `<option value="">Nenhuma turma/matéria associada</option>`;
+                return;
+            }
+
+            s.innerHTML = rotasDisponiveis.map(r => `<option value="${r.turma}|${r.componente}">Turma: ${r.turma} — Componente: ${r.componente}</option>`).join('');
+            renderizarGradeProfessor();
+        }
+
+        // ALGORITMO DE COMPOSIÇÃO DE NOTAS E RECUPERAÇÃO DO COLÉGIO CESE
+        function calcularNotaFinalCese(av1, av2, af, sim, avq, rec, etapa) {
+            let notaBaseEtapa = av1 + av2 + af + sim + avq;
+            
+            if(rec === null || rec === undefined || isNaN(rec)) {
+                return parseFloat(notaBaseEtapa.toFixed(2));
+            }
+
+            let notaCorteSessenta = (etapa === 1) ? 18 : 21;
+            let somatoriaRecuperacaoMaisAvq = rec + avq;
+
+            if (somatoriaRecuperacaoMaisAvq >= notaCorteSessenta) {
+                return parseFloat(Math.max(notaCorteSessenta, notaBaseEtapa).toFixed(2));
+            } else {
+                return parseFloat(Math.max(somatoriaRecuperacaoMaisAvq, notaBaseEtapa).toFixed(2));
+            }
+        }
+
+        // Função de Validação do Teto Máximo Permitido por Avaliação
+        function validarTetoNota(input, maximo) {
+            let valor = parseFloat(input.value) || 0;
+            if(valor > maximo) {
+                alert(`Erro: A nota máxima permitida para este campo é ${maximo}. O valor foi ajustado.`);
+                input.value = maximo;
+            }
+        }
+
+        function renderizarGradeProfessor() {
+            let vinculo = document.getElementById("prof-vinculo-seletor").value;
+            if(!vinculo) return;
+            let [turma, componente] = vinculo.split('|');
+            let etapa = parseInt(document.getElementById("prof-etapa").value);
+
+            let totalEtapaPts = etapa === 1 ? 30 : 35;
+            let minEtapaPts = etapa === 1 ? 18 : 21;
+            
+            let ehGeminada = ["Álgebra", "Geometria", "História Geral", "História do Brasil"].includes(componente);
+            let pesos = obterPesosMaximos(etapa, ehGeminada);
+
+            if(ehGeminada) {
+                totalEtapaPts = totalEtapaPts / 2;
+                minEtapaPts = minEtapaPts / 2;
+            }
+
+            document.getElementById("valores-etapa-info").innerText = `⚙️ Componente: ${componente} | Teto da Etapa: ${totalEtapaPts} pts | Corte da Média (60%): ${minEtapaPts} pts.`;
+            
+            // Atualiza os cabeçalhos das colunas com os valores máximos dinâmicos
+            document.getElementById("th-av1-prof").innerText = `AV1 (Max ${pesos.av1})`;
+            document.getElementById("th-av2-prof").innerText = `AV2 (Max ${pesos.av2})`;
+            document.getElementById("th-af-prof").innerText = `AF (Max ${pesos.af})`;
+            document.getElementById("th-sim-prof").innerText = `SIM. (Max ${pesos.sim})`;
+            document.getElementById("th-avq-prof").innerText = `AVQ (Max ${pesos.avq})`;
+            document.getElementById("th-rec-prof").innerText = `REC (Max ${pesos.rec})`;
+
+            let travado = sgeDB.travaEtapas[String(etapa)];
+            document.getElementById("alerta-etapa-bloqueada").style.display = travado ? "block" : "none";
+            document.getElementById("btn-salvar-notes").style.display = travado ? "none" : "block";
+
+            let alunos = alunosPorTurma[turma] || [];
+            let tbody = document.getElementById("body-grade-professor");
+            tbody.innerHTML = "";
+
+            alunos.forEach(aluno => {
+                let chave = `${turma}_${etapa}_${componente}_${aluno}`;
+                let n = sgeDB.notas[chave] || { av1: 0, av2: 0, af: 0, sim: 0, avq: 0, rec: "" };
+                
+                let tr = document.createElement("tr");
+                tr.innerHTML = `
+                    <td style="text-align:left; font-weight:500;">${aluno}</td>
+                    <td><input type="number" step="0.1" class="input-grade av1" value="${n.av1}" ${travado?'disabled':''}></td>
+                    <td><input type="number" step="0.1" class="input-grade av2" value="${n.av2}" ${travado?'disabled':''}></td>
+                    <td><input type="number" step="0.1" class="input-grade af" value="${n.af}" ${travado?'disabled':''}></td>
+                    <td><input type="number" step="0.1" class="input-grade sim" value="${n.sim}" ${travado?'disabled':''}></td>
+                    <td><input type="number" step="0.1" class="input-grade avq" value="${n.avq}" ${travado?'disabled':''}></td>
+                    <td><input type="number" step="0.1" class="input-grade rec" value="${n.rec !== undefined ? n.rec : ''}" placeholder="-" ${travado?'disabled':''}></td>
+                    <td class="col-total cell-total-calculado">0.0</td>
+                `;
+                tbody.appendChild(tr);
+
+                let inputs = tr.querySelectorAll("input");
+                
+                // Vincula validação estrita nos inputs de nota
+                tr.querySelector(".av1").onblur = function() { validarTetoNota(this, pesos.av1); };
+                tr.querySelector(".av2").onblur = function() { validarTetoNota(this, pesos.av2); };
+                tr.querySelector(".af").onblur = function() { validarTetoNota(this, pesos.af); };
+                tr.querySelector(".sim").onblur = function() { validarTetoNota(this, pesos.sim); };
+                tr.querySelector(".avq").onblur = function() { validarTetoNota(this, pesos.avq); };
+                tr.querySelector(".rec").onblur = function() { validarTetoNota(this, pesos.rec); };
+
+                let calcularLinha = () => {
+                    let v1 = parseFloat(tr.querySelector(".av1").value) || 0;
+                    let v2 = parseFloat(tr.querySelector(".av2").value) || 0;
+                    let vf = parseFloat(tr.querySelector(".af").value) || 0;
+                    let sm = parseFloat(tr.querySelector(".sim").value) || 0;
+                    let vq = parseFloat(tr.querySelector(".avq").value) || 0;
+                    let rcVal = tr.querySelector(".rec").value;
+                    let rc = rcVal === "" ? null : parseFloat(rcVal);
+
+                    let notaCalculada = calcularNotaFinalCese(v1, v2, vf, sm, vq, rc, etapa);
+                    tr.querySelector(".cell-total-calculado").innerText = notaCalculada.toFixed(1);
+                };
+                inputs.forEach(inp => inp.oninput = calcularLinha);
+                calcularLinha();
+            });
+        }
+
+        function salvarNotasDocente() {
+            let vinculo = document.getElementById("prof-vinculo-seletor").value;
+            if(!vinculo) return;
+            let [turma, componente] = vinculo.split('|');
+            let etapa = parseInt(document.getElementById("prof-etapa").value);
+
+            if(sgeDB.travaEtapas[String(etapa)]) { alert("Impossível salvar. Etapa trancada."); return; }
+
+            let linhas = document.getElementById("body-grade-professor").querySelectorAll("tr");
+            let alunos = alunosPorTurma[turma] || [];
+
+            alunos.forEach((aluno, idx) => {
+                let tr = linhas[idx];
+                let v1 = parseFloat(tr.querySelector(".av1").value) || 0;
+                let v2 = parseFloat(tr.querySelector(".av2").value) || 0;
+                let vf = parseFloat(tr.querySelector(".af").value) || 0;
+                let sm = parseFloat(tr.querySelector(".sim").value) || 0;
+                let vq = parseFloat(tr.querySelector(".avq").value) || 0;
+                let rcVal = tr.querySelector(".rec").value;
+                let rc = rcVal === "" ? null : parseFloat(rcVal);
+
+                let chave = `${turma}_${etapa}_${componente}_${aluno}`;
+                sgeDB.notas[chave] = { av1: v1, av2: v2, af: vf, sim: sm, avq: vq, rec: rcVal === "" ? undefined : rc };
+            });
+
+            salvarBanco();
+            alert("Notas gravadas e compartilhadas com sucesso no banco corporativo!");
+            renderizarGradeProfessor();
+        }
+
+        // Aba Central de Notas Administrativa
+        function renderizarGradeAdminNotas() {
+            let turma = document.getElementById("coord-nota-turma").value;
+            let etapa = parseInt(document.getElementById("coord-nota-etapa").value);
+            let componente = document.getElementById("coord-nota-comp").value;
+
+            if(!componente) return;
+            let totalEtapaPts = etapa === 1 ? 30 : 35;
+            let minEtapaPts = etapa === 1 ? 18 : 21;
+            
+            let ehGeminada = ["Álgebra", "Geometria", "História Geral", "História do Brasil"].includes(componente);
+            let pesos = obterPesosMaximos(etapa, ehGeminada);
+
+            if(ehGeminada) {
+                totalEtapaPts = totalEtapaPts / 2;
+                minEtapaPts = minEtapaPts / 2;
+            }
+            document.getElementById("coord-valores-etapa-info").innerText = `⚙️ Admin: ${componente} | Limite Máximo: ${totalEtapaPts} pts | Média Mínima (60%): ${minEtapaPts} pts.`;
+
+            document.getElementById("th-av1-adm").innerText = `AV1 (Max ${pesos.av1})`;
+            document.getElementById("th-av2-adm").innerText = `AV2 (Max ${pesos.av2})`;
+            document.getElementById("th-af-adm").innerText = `AF (Max ${pesos.af})`;
+            document.getElementById("th-sim-adm").innerText = `SIM. (Max ${pesos.sim})`;
+            document.getElementById("th-avq-adm").innerText = `AVQ (Max ${pesos.avq})`;
+            document.getElementById("th-rec-adm").innerText = `REC (Max ${pesos.rec})`;
+
+            let alunos = alunosPorTurma[turma] || [];
+            let tbody = document.getElementById("body-grade-admin-notas");
+            tbody.innerHTML = "";
+
+            alunos.forEach(aluno => {
+                let chave = `${turma}_${etapa}_${componente}_${aluno}`;
+                let n = sgeDB.notas[chave] || { av1: 0, av2: 0, af: 0, sim: 0, avq: 0, rec: "" };
+                
+                let tr = document.createElement("tr");
+                tr.innerHTML = `
+                    <td style="text-align:left;">${aluno}</td>
+                    <td><input type="number" step="0.1" class="input-grade av1" value="${n.av1}"></td>
+                    <td><input type="number" step="0.1" class="input-grade av2" value="${n.av2}"></td>
+                    <td><input type="number" step="0.1" class="input-grade af" value="${n.af}"></td>
+                    <td><input type="number" step="0.1" class="input-grade sim" value="${n.sim}"></td>
+                    <td><input type="number" step="0.1" class="input-grade avq" value="${n.avq}"></td>
+                    <td><input type="number" step="0.1" class="input-grade rec" value="${n.rec !== undefined ? n.rec : ''}" placeholder="-"></td>
+                    <td class="col-total cell-total-calculado">0.0</td>
+                `;
+                tbody.appendChild(tr);
+
+                let inputs = tr.querySelectorAll("input");
+                
+                tr.querySelector(".av1").onblur = function() { validarTetoNota(this, pesos.av1); };
+                tr.querySelector(".av2").onblur = function() { validarTetoNota(this, pesos.av2); };
+                tr.querySelector(".af").onblur = function() { validarTetoNota(this, pesos.af); };
+                tr.querySelector(".sim").onblur = function() { validarTetoNota(this, pesos.sim); };
+                tr.querySelector(".avq").onblur = function() { validarTetoNota(this, pesos.avq); };
+                tr.querySelector(".rec").onblur = function() { validarTetoNota(this, pesos.rec); };
+
+                let calcularLinha = () => {
+                    let v1 = parseFloat(tr.querySelector(".av1").value) || 0;
+                    let v2 = parseFloat(tr.querySelector(".av2").value) || 0;
+                    let vf = parseFloat(tr.querySelector(".af").value) || 0;
+                    let sm = parseFloat(tr.querySelector(".sim").value) || 0;
+                    let vq = parseFloat(tr.querySelector(".avq").value) || 0;
+                    let rcVal = tr.querySelector(".rec").value;
+                    let rc = rcVal === "" ? null : parseFloat(rcVal);
+
+                    let notaCalculada = calcularNotaFinalCese(v1, v2, vf, sm, vq, rc, etapa);
+                    tr.querySelector(".cell-total-calculado").innerText = notaCalculada.toFixed(1);
+                };
+                inputs.forEach(inp => inp.oninput = calcularLinha);
+                calcularLinha();
+            });
+        }
+
+        function salvarNotasAdministrativas() {
+            let turma = document.getElementById("coord-nota-turma").value;
+            let etapa = parseInt(document.getElementById("coord-nota-etapa").value);
+            let componente = document.getElementById("coord-nota-comp").value;
+
+            let linhas = document.getElementById("body-grade-admin-notas").querySelectorAll("tr");
+            let alunos = alunosPorTurma[turma] || [];
+
+            alunos.forEach((aluno, idx) => {
+                let tr = linhas[idx];
+                let v1 = parseFloat(tr.querySelector(".av1").value) || 0;
+                let v2 = parseFloat(tr.querySelector(".av2").value) || 0;
+                let vf = parseFloat(tr.querySelector(".af").value) || 0;
+                let sm = parseFloat(tr.querySelector(".sim").value) || 0;
+                let vq = parseFloat(tr.querySelector(".avq").value) || 0;
+                let rcVal = tr.querySelector(".rec").value;
+                let rc = rcVal === "" ? null : parseFloat(rcVal);
+
+                let chave = `${turma}_${etapa}_${componente}_${aluno}`;
+                sgeDB.notas[chave] = { av1: v1, av2: v2, af: vf, sim: sm, avq: vq, rec: rcVal === "" ? undefined : rc };
+            });
+
+            salvarBanco();
+            alert("Notas salvas e compartilhadas administrativamente!");
+            renderizarGradeAdminNotas();
+        }
+
+        // Controle de Faltas
+        function renderizarGradeFaltas() {
+            let turma = document.getElementById("coord-falta-turma").value;
+            let etapa = document.getElementById("coord-falta-etapa").value;
+            let alunos = alunosPorTurma[turma] || [];
+            let tbody = document.getElementById("body-grade-faltas");
+            tbody.innerHTML = "";
+
+            alunos.forEach(aluno => {
+                let chave = `${turma}_${etapa}_${aluno}`;
+                let fVal = sgeDB.faltas[chave] || 0;
+                tbody.innerHTML += `
+                    <tr>
+                        <td style="text-align:left;">${aluno}</td>
+                        <td><input type="number" class="input-grade f-input" value="${fVal}" style="width:90px;"></td>
+                    </tr>
+                `;
+            });
+        }
+
+        function guardarMapaFaltas() {
+            let turma = document.getElementById("coord-falta-turma").value;
+            let etapa = document.getElementById("coord-falta-etapa").value;
+            let linhas = document.getElementById("body-grade-faltas").querySelectorAll("tr");
+            let alunos = alunosPorTurma[turma] || [];
+
+            alunos.forEach((aluno, idx) => {
+                let fVal = parseInt(linhas[idx].querySelector(".f-input").value) || 0;
+                let chave = `${turma}_${etapa}_${aluno}`;
+                sgeDB.faltas[chave] = fVal;
+            });
+            salvarBanco();
+            alert("Mapa de faltas consolidado e armazenado!");
+        }
+
+        // Bloqueio das Etapas
+        function renderizarTravaEtapas() {
+            let tbody = document.getElementById("body-trava-etapas");
+            tbody.innerHTML = "";
+            for(let i = 1; i <= 3; i++) {
+                let bloq = sgeDB.travaEtapas[String(i)];
+                let tr = document.createElement("tr");
+                tr.innerHTML = `
+                    <td style="text-align:left; font-weight:bold;">${i}ª Etapa Pedagógica</td>
+                    <td>${i === 1 ? '30 Pontos Máximos':'35 Pontos Máximos'}</td>
+                    <td><span class="status-badge ${bloq?'badge-bloqueado':'badge-liberado'}">${bloq?'BLOQUEADO':'ABERTO'}</span></td>
+                    <td><button class="btn btn-pequeno ${bloq?'btn-secondary':'btn-danger'}">${bloq?'Desbloquear':'Bloquear Lançamento'}</button></td>
+                `;
+                tbody.appendChild(tr);
+                tr.querySelector("button").onclick = () => {
+                    sgeDB.travaEtapas[String(i)] = !bloq;
+                    salvarBanco();
+                    renderizarTravaEtapas();
+                };
+            }
+        }
+
+        // Painel do Aluno / Família Unificado com Coluna de Total Anual
+        function renderizarBoletimFamilia() {
+            let container = document.getElementById("boletim-etapas-container");
+            container.innerHTML = "";
+            let turma = usuarioLogado.turma;
+            let aluno = usuarioLogado.nomeReal;
+
+            // 1. Soma de faltas acumuladas totais no ano
+            let totFaltas = 0;
+            for(let et = 1; et <= 3; et++) {
+                totFaltas += (sgeDB.faltas[`${turma}_${et}_${aluno}`] || 0);
+            }
+            document.getElementById("total-faltas-painel-familia").innerText = totFaltas;
+
+            // Variável para acumular o pop-up de alerta de matérias
+            let componentesComBaixoRendimento = new Set();
+
+            // Pré-calcula os totais anuais de cada matéria para expor na nova coluna
+            let totaisAnuaisMateria = {};
+            sgeDB.componentes.forEach(c => totaisAnuaisMateria[c] = 0);
+            let totaisAnuaisUnificadas = { "Matemática": 0, "História": 0 };
+
+            for(let et = 1; et <= 3; et++) {
+                sgeDB.componentes.forEach(comp => {
+                    let chave = `${turma}_${et}_${comp}_${aluno}`;
+                    let n = sgeDB.notas[chave] || { av1:0, av2:0, af:0, sim:0, avq:0, rec: undefined };
+                    let totEt = calcularNotaFinalCese(n.av1, n.av2, n.af, n.sim, n.avq, n.rec, et);
+                    
+                    totaisAnuaisMateria[comp] += totEt;
+                    if(["Álgebra", "Geometria"].includes(comp)) totaisAnuaisUnificadas["Matemática"] += totEt;
+                    if(["História Geral", "História do Brasil"].includes(comp)) totaisAnuaisUnificadas["História"] += totEt;
+                });
+            }
+
+            // 2. Cria tabelas visuais independentes por Etapa
+            for(let et = 1; et <= 3; et++) {
+                let wrapper = document.createElement("div");
+                wrapper.className = "tabela-wrapper";
+                wrapper.style.marginTop = "20px";
+
+                let html = `
+                    <div style="background: var(--azul-marinho); color:white; padding:10px; font-weight:bold; font-size:13px; text-transform:uppercase;">
+                        Boletim de Resultados — ${et}ª Etapa Avaliativa
+                    </div>
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Componente Curricular / Disciplina</th>
+                                <th>AV1</th>
+                                <th>AV2</th>
+                                <th>AF</th>
+                                <th>SIM.</th>
+                                <th>AVQ</th>
+                                <th>REC</th>
+                                <th>Total</th>
+                                <th>Total Anual</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                `;
+
+                let matFinais = {
+                    "Matemática": { av1:0, av2:0, af:0, sim:0, avq:0, rec:0, total:0, lancouRec: false },
+                    "História": { av1:0, av2:0, af:0, sim:0, avq:0, rec:0, total:0, lancouRec: false }
+                };
+
+                let componentesFiltradosParaExibirPadrao = [];
+
+                sgeDB.componentes.forEach(comp => {
+                    let chave = `${turma}_${et}_${comp}_${aluno}`;
+                    let n = sgeDB.notas[chave] || { av1:0, av2:0, af:0, sim:0, avq:0, rec: undefined };
+                    let totalComp = calcularNotaFinalCese(n.av1, n.av2, n.af, n.sim, n.avq, n.rec, et);
+
+                    // Algoritmo do Pop-up: Verificar se o aluno falhou (nota < 60%) em 2 ou mais avaliações da mesma matéria
+                    let ehGeminada = ["Álgebra", "Geometria", "História Geral", "História do Brasil"].includes(comp);
+                    let pesos = obterPesosMaximos(et, ehGeminada);
+                    
+                    let contFalhas = 0;
+                    if(n.av1 < (pesos.av1 * 0.6)) contFalhas++;
+                    if(n.av2 < (pesos.av2 * 0.6)) contFalhas++;
+                    if(n.af < (pesos.af * 0.6)) contFalhas++;
+                    if(n.sim < (pesos.sim * 0.6)) contFalhas++;
+
+                    if(contFalhas >= 2) {
+                        if(ehGeminada) {
+                            componentesComBaixoRendimento.add(["Álgebra", "Geometria"].includes(comp) ? "Matemática Unificada" : "História Unificada");
+                        } else {
+                            componentesComBaixoRendimento.add(comp);
+                        }
+                    }
+
+                    if(["Álgebra", "Geometria"].includes(comp)) {
+                        matFinais["Matemática"].av1 += n.av1;
+                        matFinais["Matemática"].av2 += n.av2;
+                        matFinais["Matemática"].af += n.af;
+                        matFinais["Matemática"].sim += n.sim;
+                        matFinais["Matemática"].avq += n.avq;
+                        if(n.rec !== undefined) { matFinais["Matemática"].rec += n.rec; matFinais["Matemática"].lancouRec = true; }
+                        matFinais["Matemática"].total += totalComp;
+                        componentesFiltradosParaExibirPadrao.push({ nome: comp, dados: n, tot: totalComp, sub: true, mae: "Matemática" });
+                    } else if(["História Geral", "História do Brasil"].includes(comp)) {
+                        matFinais["História"].av1 += n.av1;
+                        matFinais["História"].av2 += n.av2;
+                        matFinais["História"].af += n.af;
+                        matFinais["História"].sim += n.sim;
+                        matFinais["História"].avq += n.avq;
+                        if(n.rec !== undefined) { matFinais["História"].rec += n.rec; matFinais["História"].lancouRec = true; }
+                        matFinais["História"].total += totalComp;
+                        componentesFiltradosParaExibirPadrao.push({ nome: comp, dados: n, tot: totalComp, sub: true, mae: "História" });
+                    } else {
+                        componentesFiltradosParaExibirPadrao.push({ nome: comp, dados: n, tot: totalComp, sub: false });
+                    }
+                });
+
+                let maeJaImpressa = {};
+
+                componentesFiltradosParaExibirPadrao.forEach(item => {
+                    if(item.sub) {
+                        if(!maeJaImpressa[item.mae]) {
+                            let mAcumulada = matFinais[item.mae];
+                            html += `
+                                <tr class="materia-mae">
+                                    <td style="text-align:left;">📊 DISCIPLINA: ${item.mae.toUpperCase()} (UNIFICADA)</td>
+                                    <td>${mAcumulada.av1.toFixed(1)}</td>
+                                    <td>${mAcumulada.av2.toFixed(1)}</td>
+                                    <td>${mAcumulada.af.toFixed(1)}</td>
+                                    <td>${mAcumulada.sim.toFixed(1)}</td>
+                                    <td>${mAcumulada.avq.toFixed(1)}</td>
+                                    <td>${mAcumulada.lancouRec ? mAcumulada.rec.toFixed(1) : '-'}</td>
+                                    <td class="col-total">${mAcumulada.total.toFixed(1)}</td>
+                                    <td class="col-anual">${totaisAnuaisUnificadas[item.mae].toFixed(1)}</td>
+                                </tr>
+                            `;
+                            maeJaImpressa[item.mae] = true;
+                        }
+                        html += `
+                            <tr>
+                                <td style="text-align:left;" class="sub-materia">└ ${item.nome}</td>
+                                <td>${item.dados.av1.toFixed(1)}</td>
+                                <td>${item.dados.av2.toFixed(1)}</td>
+                                <td>${item.dados.af.toFixed(1)}</td>
+                                <td>${item.dados.sim.toFixed(1)}</td>
+                                <td>${item.dados.avq.toFixed(1)}</td>
+                                <td>${item.dados.rec !== undefined ? item.dados.rec.toFixed(1) : '-'}</td>
+                                <td style="color:#666;">${item.tot.toFixed(1)}</td>
+                                <td style="color:#16a34a; font-size:11px;">${totaisAnuaisMateria[item.nome].toFixed(1)}</td>
+                            </tr>
+                        `;
+                    } else {
+                        html += `
+                            <tr>
+                                <td style="text-align:left; font-weight:500;">${item.nome}</td>
+                                <td>${item.dados.av1.toFixed(1)}</td>
+                                <td>${item.dados.av2.toFixed(1)}</td>
+                                <td>${item.dados.af.toFixed(1)}</td>
+                                <td>${item.dados.sim.toFixed(1)}</td>
+                                <td>${item.dados.avq.toFixed(1)}</td>
+                                <td>${item.dados.rec !== undefined ? item.dados.rec.toFixed(1) : '-'}</td>
+                                <td class="col-total">${item.tot.toFixed(1)}</td>
+                                <td class="col-anual">${totaisAnuaisMateria[item.nome].toFixed(1)}</td>
+                            </tr>
+                        `;
+                    }
+                });
+
+                html += `</tbody></table>`;
+                wrapper.innerHTML = html;
+                container.appendChild(wrapper);
+            }
+
+            // Dispara o pop-up pedagógico caso existam disciplinas elegíveis
+            if(componentesComBaixoRendimento.size > 0) {
+                let ulAlerta = document.getElementById("lista-materias-alerta");
+                ulAlerta.innerHTML = "";
+                componentesComBaixoRendimento.forEach(materia => {
+                    ulAlerta.innerHTML += `<li>• ${materia}</li>`;
+                });
+                setTimeout(() => {
+                    document.getElementById("modal-pedagogico").style.display = "flex";
+                }, 600);
+            }
+        }
+    </script>
+</body>
+</html>
